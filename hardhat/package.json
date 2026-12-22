@@ -1,0 +1,21 @@
+{
+  "name": "hardhat",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "node": "hardhat node --hostname 127.0.0.1 --port 8546",
+    "test": "hardhat test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "4.0.0",
+    "@openzeppelin/contracts": "^4.8.3",
+    "ethers": "6.18.0",
+    "hardhat": "^3.25.0",
+    "solc": "0.8.17"
+  }
+}

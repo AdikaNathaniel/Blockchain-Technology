@@ -1,0 +1,7 @@
+/artifacts/
+/cache/
+/coverage/
+/types/
+.env
+.env.*
+!.env.example

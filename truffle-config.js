@@ -18,15 +18,9 @@
  * to sign transactions before they're sent to a remote public node.
  * Infura accounts are available for free at 🔍: https://infura.io/register
  *
- * You'll need a mnemonic - the twelve word phrase the wallet uses to generate
- * public/private key pairs. You can store your secrets 🤐 in a .env file.
- * In your project root, run `$ npm install dotenv`.
- * Create .env (which should be .gitignored) and declare your MNEMONIC
- * and Infura PROJECT_ID variables inside.
- * For example, your .env file will have the following structure:
- *
- * MNEMONIC = <Your 12 phrase mnemonic>
- * PROJECT_ID = <Your Infura project id>
+ * For `truffle console --network sepolia`, the provider reads a test wallet
+ * phrase from .secret and an Infura project ID from .infura beside this file.
+ * Keep both files out of Git. Local tests and Ganache do not need them.
  *
  * Deployment with Truffle Dashboard (Recommended for best security practice)
  * --------------------------------------------------------------------------
@@ -41,10 +35,21 @@
  * https://trufflesuite.com/docs/truffle/getting-started/using-the-truffle-dashboard/
  */
 
-// require('dotenv').config();
-// const { MNEMONIC, PROJECT_ID } = process.env;
+const fs = require("node:fs");
+const path = require("node:path");
 
-// const HDWalletProvider = require('@truffle/hdwallet-provider');
+function infuraProvider(network) {
+  const HDWalletProvider = require("@truffle/hdwallet-provider");
+  const mnemonicPhrase = fs.readFileSync(path.join(__dirname, ".secret"), "utf8").trim();
+  const infuraProjectID = fs.readFileSync(path.join(__dirname, ".infura"), "utf8").trim();
+
+  return new HDWalletProvider({
+    mnemonic: { phrase: mnemonicPhrase },
+    providerOrUrl: `https://${network}.infura.io/v3/${infuraProjectID}`,
+  });
+}
+
+let testProvider;
 
 module.exports = {
   /**
@@ -58,6 +63,24 @@ module.exports = {
    */
 
   networks: {
+    test: {
+      network_id: "*",
+      provider: () => {
+        // Share one in-memory chain per test run using Truffle's own Ganache.
+        if (!testProvider) {
+          const ganache = require.main.require("ganache");
+          testProvider = ganache.provider({ logging: { quiet: true } });
+        }
+        return testProvider;
+      },
+    },
+
+    ganache: {
+      host: "127.0.0.1",
+      port: 8545,
+      network_id: "*", // Ganache CLI assigns a network ID at startup.
+    },
+
     // Useful for testing. The `development` name is special - truffle uses it by default
     // if it's defined here and no other network is specified at the command line.
     // You should run a client (like ganache, geth, or parity) in a separate terminal
@@ -80,15 +103,24 @@ module.exports = {
     //   websocket: true         // Enable EventEmitter interface for web3 (default: false)
     // },
     //
-    // Useful for deploying to a public network.
-    // Note: It's important to wrap the provider as a function to ensure truffle uses a new provider every time.
-    // goerli: {
-    //   provider: () => new HDWalletProvider(MNEMONIC, `https://goerli.infura.io/v3/${PROJECT_ID}`),
-    //   network_id: 5,       // Goerli's id
-    //   confirmations: 2,    // # of confirmations to wait between deployments. (default: 0)
-    //   timeoutBlocks: 200,  // # of blocks before a deployment times out  (minimum/default: 50)
-    //   skipDryRun: true     // Skip dry run before migrations? (default: false for public nets )
-    // },
+    sepolia: {
+      provider: () => infuraProvider("sepolia"),
+      network_id: 11155111,
+      networkCheckTimeout: 30_000,       // Allow 30 seconds for the initial RPC check.
+      maxFeePerGas: 1_000_000_000,       // 1 gwei total per gas
+      maxPriorityFeePerGas: 10_000_000,  // 0.01 gwei tip per gas
+      confirmations: 2,
+      timeoutBlocks: 200,
+    },
+
+    // Goerli is retired. Use --network sepolia for new tests.
+    goerli: {
+      provider: () => infuraProvider("goerli"),
+      network_id: 5,       // Goerli's id
+      confirmations: 2,    // # of confirmations to wait between deployments. (default: 0)
+      timeoutBlocks: 200,  // # of blocks before a deployment times out  (minimum/default: 50)
+      skipDryRun: true     // Skip dry run before migrations? (default: false for public nets )
+    },
     //
     // Useful for private networks
     // private: {
@@ -118,6 +150,8 @@ module.exports = {
     }
   },
 
+  plugins: [path.join(__dirname, "scripts", "verify")],
+
   // Truffle DB is currently disabled by default; to enable it, change enabled:
   // false to enabled: true. The default storage location can also be
   // overridden by specifying the adapter settings, as shown in the commented code below.
@@ -138,4 +172,6 @@ module.exports = {
   //     }
   //   }
   // }
+
+
 };
