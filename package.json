@@ -1,0 +1,27 @@
+{
+  "name": "blockchain",
+  "version": "1.0.0",
+  "description": "",
+  "main": "truffle-config.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdikaNathaniel/Blockchain-Technology.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AdikaNathaniel/Blockchain-Technology/issues"
+  },
+  "homepage": "https://github.com/AdikaNathaniel/Blockchain-Technology#readme",
+  "dependencies": {
+    "@openzeppelin/contracts": "4.8.3"
+  }
+}
