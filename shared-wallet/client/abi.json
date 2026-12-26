@@ -1,0 +1,35 @@
+{
+  "wallet": [
+    "event AllowanceChanged(address indexed spender, address indexed changedBy, uint256 oldAmount, uint256 newAmount)",
+    "event MoneyReceived(address indexed from, uint256 amount)",
+    "event MoneySent(address indexed spender, address indexed recipient, uint256 amount)",
+    "event OwnershipTransferred(address indexed previousOwner, address indexed newOwner)",
+    "function addAllowance(address spender, uint256 amount)",
+    "function allowance(address) view returns (uint256)",
+    "function owner() view returns (address)",
+    "function reduceAllowance(address spender, uint256 amount)",
+    "function revokeAllowance(address spender)",
+    "receive() payable",
+    "function getBalance() view returns (uint256)",
+    "function withdrawMoney(address recipient, uint256 amount)",
+    "function transferOwnership(address newOwner)",
+    "function renounceOwnership() pure"
+  ],
+  "manager": [
+    "constructor(address wallet_)",
+    "event ItemCreated(uint256 indexed id, address indexed item, string name, uint256 price)",
+    "event ItemDispatched(uint256 indexed id, address indexed warehouse, address indexed customer)",
+    "event ItemPaid(uint256 indexed id, address indexed customer, uint256 amount)",
+    "event ProceedsReleased(uint256 indexed id, address indexed wallet, uint256 amount)",
+    "event WarehouseChanged(address indexed warehouse)",
+    "function itemCount() view returns (uint256)",
+    "function orders(uint256) view returns (string name, uint256 price, address item, address customer, uint8 state, bool released)",
+    "function wallet() view returns (address)",
+    "function warehouse() view returns (address)",
+    "function setWarehouse(address account)",
+    "function createItem(string name, uint256 price) returns (uint256 id)",
+    "function recordPayment(uint256 id, address customer) payable",
+    "function dispatch(uint256 id)",
+    "function releaseProceeds(uint256 id)"
+  ]
+}

@@ -1,0 +1,7 @@
+.env*
+node_modules
+dist
+test
+.secret
+.infura
+.etherscan
